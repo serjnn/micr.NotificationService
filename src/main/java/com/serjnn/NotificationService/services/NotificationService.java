@@ -3,6 +3,7 @@ package com.serjnn.NotificationService.services;
 
 import com.serjnn.NotificationService.dtos.DiscountNotification;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +13,12 @@ public class NotificationService {
 
     private final SimpMessagingTemplate simpMessagingTemplate;
 
+    @Value("${websocket.client-topic-prefix}")
+    private String clientTopicPrefix;
+
 
     public void translateDiscountNotification(DiscountNotification discountNotification) {
-        String destination = "/topic/client/" + discountNotification.getClientId();
+        String destination = clientTopicPrefix + discountNotification.getClientId();
         simpMessagingTemplate.convertAndSend(destination, discountNotification);
 
     }

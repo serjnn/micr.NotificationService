@@ -14,7 +14,7 @@ public class KafkaConsumerService {
 
     private final NotificationService notificationService;
 
-    @KafkaListener(topics = "discountNotifTopic", groupId = "notification_group")
+    @KafkaListener(topics = "${spring.kafka.topic.discount}", groupId = "${spring.kafka.consumer.group-id}")
     public void  consumeDiscountNotification(DiscountNotification discount) {
         notificationService.translateDiscountNotification(discount);
 

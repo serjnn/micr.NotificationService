@@ -1,11 +1,23 @@
-
 spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME:notificationService}
   kafka:
-    bootstrap-servers: 127.0.0.1:29092
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:29092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:notification_group}
+      auto-offset-reset: ${SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET:earliest}
+      enable-auto-commit: ${SPRING_KAFKA_CONSUMER_ENABLE_AUTO_COMMIT:true}
+      auto-commit-interval: ${SPRING_KAFKA_CONSUMER_AUTO_COMMIT_INTERVAL:100}
+    properties:
+      spring.json.trusted.packages: ${SPRING_KAFKA_JSON_TRUSTED_PACKAGES:*}
+    topic:
+      discount: ${KAFKA_TOPIC_DISCOUNT:discountNotifTopic}
 
 server:
-  port: 7099
+  port: ${SERVER_PORT:7099}
 
-
-application:
-  name: notificationService
+websocket:
+  endpoint: ${WS_ENDPOINT:/ws}
+  broker-prefix: ${WS_BROKER_PREFIX:/topic}
+  app-destination-prefix: ${WS_APP_DESTINATION_PREFIX:/app}
+  client-topic-prefix: ${WS_CLIENT_TOPIC_PREFIX:/topic/client/}
