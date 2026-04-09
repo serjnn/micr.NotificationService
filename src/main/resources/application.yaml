@@ -1,21 +1,15 @@
 spring:
   application:
     name: ${SPRING_APPLICATION_NAME:notificationService}
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:29092}
-    consumer:
-      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:notification_group}
-      auto-offset-reset: ${SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET:earliest}
-      enable-auto-commit: ${SPRING_KAFKA_CONSUMER_ENABLE_AUTO_COMMIT:true}
-      auto-commit-interval: ${SPRING_KAFKA_CONSUMER_AUTO_COMMIT_INTERVAL:100}
-    listener:
-      observation-enabled: true
-    template:
-      observation-enabled: true
-    properties:
-      spring.json.trusted.packages: ${SPRING_KAFKA_JSON_TRUSTED_PACKAGES:*}
-    topic:
-      discount: ${KAFKA_TOPIC_DISCOUNT:discountNotifTopic}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  redis:
+    channel:
+      discount-notifications: ${REDIS_CHANNEL_DISCOUNT_NOTIFICATIONS:discount-notifications-topic}
 
 management:
   tracing:
@@ -27,7 +21,15 @@ management:
 
 logging:
   pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  level:
+    root: info
+    org.springframework: warn
+    com.zaxxer.hikari: warn
+    org.hibernate: warn
+    com.netflix.discovery: warn
+    com.serjnn: info
 
 server:
   port: ${SERVER_PORT:7099}
