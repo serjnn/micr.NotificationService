@@ -20,12 +20,15 @@ public class RedisNotificationListener implements MessageListener {
 
     @Override
     public void onMessage(Message message, byte[] pattern) {
+        String channel = new String(message.getChannel());
+        String body = new String(message.getBody());
+        log.info("Received message from Redis channel: {}. Body: {}", channel, body);
         try {
-            log.info("Received notification from Redis channel: {}", new String(message.getChannel()));
             DiscountNotification notification = objectMapper.readValue(message.getBody(), DiscountNotification.class);
+            log.info("Successfully parsed notification for client: {}, product: {}", notification.getClientId(), notification.getProductId());
             notificationService.translateDiscountNotification(notification);
         } catch (IOException e) {
-            log.error("Failed to parse Redis notification", e);
+            log.error("Failed to parse Redis notification. Body was: {}. Error: {}", body, e.getMessage());
         }
     }
 }
