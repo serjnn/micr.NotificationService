@@ -54,7 +54,7 @@ class KafkaConsumerConfigurationTest {
         kafkaConfigProperties.getConsumer().setAutoOffsetReset("earliest");
         kafkaConfigProperties.setTrustedPackages("*");
 
-        configuration = new KafkaConsumerConfiguration(kafkaConfigProperties, new SimpleMeterRegistry());
+        configuration = new KafkaConsumerConfiguration(kafkaConfigProperties, new SimpleMeterRegistry(), mock(org.springframework.validation.Validator.class));
     }
 
     @Test
@@ -77,6 +77,24 @@ class KafkaConsumerConfigurationTest {
         ConsumerRecord<String, DiscountNotification> record =
                 new ConsumerRecord<>("discountNotifTopic", 0, 10L, "1", new DiscountNotification(1L, 20L, 10.0));
         IllegalArgumentException exception = new IllegalArgumentException("Invalid payload");
+
+        CompletableFuture<SendResult<Object, Object>> future = CompletableFuture.completedFuture(mock(SendResult.class));
+        when(dltKafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);
+
+        defaultErrorHandler.handleOne(exception, record, consumer, container);
+
+        verify(dltKafkaTemplate, times(1)).send(any(ProducerRecord.class));
+    }
+
+    @Test
+    @DisplayName("Should immediately publish to DLT on validation error (MethodArgumentNotValidException)")
+    void shouldImmediatelyPublishToDltOnValidationException() {
+        CommonErrorHandler handler = configuration.kafkaErrorHandler(dltKafkaTemplate);
+        DefaultErrorHandler defaultErrorHandler = (DefaultErrorHandler) handler;
+        ConsumerRecord<String, DiscountNotification> record =
+                new ConsumerRecord<>("discountNotifTopic", 0, 10L, "1", new DiscountNotification(null, 20L, 10.0));
+        org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException exception =
+                mock(org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException.class);
 
         CompletableFuture<SendResult<Object, Object>> future = CompletableFuture.completedFuture(mock(SendResult.class));
         when(dltKafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);

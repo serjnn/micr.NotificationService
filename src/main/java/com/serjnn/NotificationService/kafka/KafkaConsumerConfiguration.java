@@ -10,7 +10,9 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.KafkaListenerConfigurer;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistrar;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
@@ -24,16 +26,25 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.springframework.util.backoff.ExponentialBackOff;
+import org.springframework.validation.Validator;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
 @RequiredArgsConstructor
-public class KafkaConsumerConfiguration {
+public class KafkaConsumerConfiguration implements KafkaListenerConfigurer {
 
     private final KafkaConfigProperties kafkaConfigProperties;
     private final MeterRegistry meterRegistry;
+    private final Validator validator;
+
+    @Override
+    public void configureKafkaListeners(KafkaListenerEndpointRegistrar registrar) {
+        if (validator != null) {
+            registrar.setValidator(validator);
+        }
+    }
 
     @Bean
     public ConsumerFactory<String, DiscountNotification> consumerFactory() {
@@ -83,7 +94,10 @@ public class KafkaConsumerConfiguration {
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(dltKafkaTemplate);
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
         errorHandler.addNotRetryableExceptions(
-                IllegalArgumentException.class
+                IllegalArgumentException.class,
+                org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException.class,
+                jakarta.validation.ValidationException.class,
+                org.springframework.web.method.annotation.HandlerMethodValidationException.class
         );
         return errorHandler;
     }

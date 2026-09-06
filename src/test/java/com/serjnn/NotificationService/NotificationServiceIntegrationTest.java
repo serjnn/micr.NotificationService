@@ -118,4 +118,17 @@ class NotificationServiceIntegrationTest {
             verify(dltKafkaTemplate, atLeastOnce()).send(ArgumentMatchers.any(ProducerRecord.class));
         });
     }
+
+    @Test
+    @DisplayName("Should reject message with null fields via @Valid and route to DLT immediately")
+    void shouldRejectNullFieldMessageAndRouteToDltImmediately() {
+        DiscountNotification invalidNotification = new DiscountNotification(null, 50L, 20.0);
+
+        kafkaTemplate.send("discountNotifTopic", "null-product", invalidNotification);
+
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+            verify(notificationService, never()).translateDiscountNotification(eq(invalidNotification));
+            verify(dltKafkaTemplate, atLeastOnce()).send(ArgumentMatchers.any(ProducerRecord.class));
+        });
+    }
 }
