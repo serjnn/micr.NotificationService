@@ -1,5 +1,6 @@
 package com.serjnn.NotificationService.services;
 
+import com.serjnn.NotificationService.config.WebSocketProperties;
 import com.serjnn.NotificationService.dtos.DiscountNotification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -7,9 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -23,12 +24,15 @@ class NotificationServiceTest {
     @Mock
     private NotificationDeduplicator notificationDeduplicator;
 
+    @Spy
+    private WebSocketProperties webSocketProperties = new WebSocketProperties();
+
     @InjectMocks
     private NotificationService notificationService;
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(notificationService, "clientTopicPrefix", "/topic/client/");
+        webSocketProperties.setClientTopicPrefix("/topic/client/");
     }
 
     @Test

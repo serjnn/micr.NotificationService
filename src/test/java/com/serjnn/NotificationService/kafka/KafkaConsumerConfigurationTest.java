@@ -1,5 +1,6 @@
 package com.serjnn.NotificationService.kafka;
 
+import com.serjnn.NotificationService.config.KafkaConfigProperties;
 import com.serjnn.NotificationService.dtos.DiscountNotification;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -20,7 +21,6 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.kafka.support.SendResult;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.backoff.FixedBackOff;
 
 import java.util.concurrent.CompletableFuture;
@@ -33,6 +33,7 @@ import static org.mockito.Mockito.*;
 class KafkaConsumerConfigurationTest {
 
     private KafkaConsumerConfiguration configuration;
+    private KafkaConfigProperties kafkaConfigProperties;
 
     @Mock
     private KafkaTemplate<Object, Object> dltKafkaTemplate;
@@ -45,13 +46,15 @@ class KafkaConsumerConfigurationTest {
 
     @BeforeEach
     void setUp() {
-        configuration = new KafkaConsumerConfiguration(new SimpleMeterRegistry());
-        ReflectionTestUtils.setField(configuration, "bootstrapServers", "localhost:9092");
-        ReflectionTestUtils.setField(configuration, "groupId", "notification_group");
-        ReflectionTestUtils.setField(configuration, "enableAutoCommit", false);
-        ReflectionTestUtils.setField(configuration, "autoCommitInterval", 100);
-        ReflectionTestUtils.setField(configuration, "autoOffsetReset", "earliest");
-        ReflectionTestUtils.setField(configuration, "trustedPackages", "*");
+        kafkaConfigProperties = new KafkaConfigProperties();
+        kafkaConfigProperties.setBootstrapServers("localhost:9092");
+        kafkaConfigProperties.getConsumer().setGroupId("notification_group");
+        kafkaConfigProperties.getConsumer().setEnableAutoCommit(false);
+        kafkaConfigProperties.getConsumer().setAutoCommitInterval(100);
+        kafkaConfigProperties.getConsumer().setAutoOffsetReset("earliest");
+        kafkaConfigProperties.setTrustedPackages("*");
+
+        configuration = new KafkaConsumerConfiguration(kafkaConfigProperties, new SimpleMeterRegistry());
     }
 
     @Test

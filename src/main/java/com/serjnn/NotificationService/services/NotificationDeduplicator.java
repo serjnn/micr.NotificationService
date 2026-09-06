@@ -1,9 +1,9 @@
 package com.serjnn.NotificationService.services;
 
+import com.serjnn.NotificationService.config.AppNotificationProperties;
 import com.serjnn.NotificationService.dtos.DiscountNotification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +15,7 @@ import java.time.Duration;
 public class NotificationDeduplicator {
 
     private final StringRedisTemplate redisTemplate;
-
-    @Value("${app.notification.dedup-ttl-minutes:60}")
-    private long dedupTtlMinutes;
+    private final AppNotificationProperties notificationProperties;
 
     /**
      * Checks if this notification has already been processed within the dedup TTL window.
@@ -36,15 +34,16 @@ public class NotificationDeduplicator {
                 notification.clientId(),
                 notification.discount() != null ? notification.discount() : 0.0);
 
+        long ttlMinutes = notificationProperties.getDedupTtlMinutes();
         Boolean isFirst = redisTemplate.opsForValue()
-                .setIfAbsent(key, "SENT", Duration.ofMinutes(dedupTtlMinutes));
+                .setIfAbsent(key, "SENT", Duration.ofMinutes(ttlMinutes));
 
         if (Boolean.FALSE.equals(isFirst)) {
             log.warn("Duplicate discount notification detected for key: {}. Dropping message.", key);
             return true;
         }
 
-        log.debug("Notification marked in Redis with key: {}, TTL: {}m", key, dedupTtlMinutes);
+        log.debug("Notification marked in Redis with key: {}, TTL: {}m", key, ttlMinutes);
         return false;
     }
 }
