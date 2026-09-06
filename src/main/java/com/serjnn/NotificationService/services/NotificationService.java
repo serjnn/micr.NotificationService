@@ -26,13 +26,13 @@ public class NotificationService {
 
         if (notificationDeduplicator.isDuplicate(discountNotification)) {
             log.info("Skipping duplicate notification for product: {}, client: {}",
-                    discountNotification.getProductId(), discountNotification.getClientId());
+                    discountNotification.productId(), discountNotification.clientId());
             return;
         }
 
-        String destination = clientTopicPrefix + discountNotification.getClientId();
+        String destination = clientTopicPrefix + discountNotification.clientId();
         log.info("Sending discount notification to destination: {}, client: {}",
-                destination, discountNotification.getClientId());
+                destination, discountNotification.clientId());
         simpMessagingTemplate.convertAndSend(destination, discountNotification);
     }
 }

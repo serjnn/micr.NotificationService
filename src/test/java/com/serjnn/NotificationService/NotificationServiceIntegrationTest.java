@@ -76,7 +76,7 @@ class NotificationServiceIntegrationTest {
     void shouldConsumeKafkaNotificationAndBroadcastViaWebSocket() {
         DiscountNotification notification = new DiscountNotification(100L, 50L, 25.0);
 
-        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.getProductId()), notification);
+        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.productId()), notification);
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             verify(simpMessagingTemplate, times(1))
@@ -93,8 +93,8 @@ class NotificationServiceIntegrationTest {
         DiscountNotification notification = new DiscountNotification(200L, 60L, 30.0);
 
         // Send same notification twice
-        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.getProductId()), notification);
-        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.getProductId()), notification);
+        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.productId()), notification);
+        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.productId()), notification);
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             // Verify WebSocket received the message strictly once
@@ -111,7 +111,7 @@ class NotificationServiceIntegrationTest {
         doThrow(new IllegalArgumentException("Fatal processing error"))
                 .when(notificationService).translateDiscountNotification(eq(notification));
 
-        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.getProductId()), notification);
+        kafkaTemplate.send("discountNotifTopic", String.valueOf(notification.productId()), notification);
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             verify(notificationService, times(1)).translateDiscountNotification(eq(notification));

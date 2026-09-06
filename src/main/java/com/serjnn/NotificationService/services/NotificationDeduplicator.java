@@ -27,14 +27,14 @@ public class NotificationDeduplicator {
      * @return true if the notification is a duplicate (already sent), false if it's new
      */
     public boolean isDuplicate(DiscountNotification notification) {
-        if (notification == null || notification.getProductId() == null || notification.getClientId() == null) {
+        if (notification == null || notification.productId() == null || notification.clientId() == null) {
             return false;
         }
 
         String key = String.format("notif:dedup:%d:%d:%.2f",
-                notification.getProductId(),
-                notification.getClientId(),
-                notification.getDiscount() != null ? notification.getDiscount() : 0.0);
+                notification.productId(),
+                notification.clientId(),
+                notification.discount() != null ? notification.discount() : 0.0);
 
         Boolean isFirst = redisTemplate.opsForValue()
                 .setIfAbsent(key, "SENT", Duration.ofMinutes(dedupTtlMinutes));
