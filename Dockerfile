@@ -1,23 +1,29 @@
-# Build stage
-FROM maven:3.9.6-eclipse-temurin-17-alpine AS build
-WORKDIR /app
+# Stage 1: Build application
+FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
+WORKDIR /build
 
-# Copy pom.xml and resolve dependencies
+# Cache maven dependencies
 COPY pom.xml .
-RUN mvn dependency:resolve-plugins -B && \
-    mvn dependency:resolve -B
+RUN mvn dependency:go-offline -B
 
-# Copy source code and build
+# Build application package
 COPY src ./src
-RUN mvn package -DskipTests -B && ls -lh target/
+RUN mvn clean package -DskipTests -B
 
-# Runtime stage
-FROM eclipse-temurin:17-jre-alpine
+# Stage 2: Minimal hardened runtime image
+FROM eclipse-temurin:17-jre-alpine AS runner
 WORKDIR /app
 
-# Copy built jar from build stage
-COPY --from=build /app/target/notification-service.jar /app/notification-service.jar
+# Add non-root system user for secure container execution
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+# Copy built artifact from builder stage
+COPY --from=builder --chown=appuser:appgroup /build/target/notification-service.jar /app/app.jar
+
+USER appuser
 
 EXPOSE 7099
 
-ENTRYPOINT ["java", "-jar", "/app/notification-service.jar"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
