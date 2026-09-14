@@ -49,17 +49,21 @@ public class KafkaConsumerConfiguration implements KafkaListenerConfigurer {
     @Bean
     public ConsumerFactory<String, DiscountNotification> consumerFactory() {
         Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaConfigProperties.getBootstrapServers());
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, kafkaConfigProperties.getConsumer().getGroupId());
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaConfigProperties.bootstrapServers());
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, kafkaConfigProperties.consumer().groupId());
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         props.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
         props.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
-        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, kafkaConfigProperties.getConsumer().getEnableAutoCommit());
-        props.put(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, kafkaConfigProperties.getConsumer().getAutoCommitInterval());
-        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, kafkaConfigProperties.getConsumer().getAutoOffsetReset());
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, kafkaConfigProperties.consumer().enableAutoCommit());
+        props.put(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, kafkaConfigProperties.consumer().autoCommitInterval());
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, kafkaConfigProperties.consumer().autoOffsetReset());
 
-        props.put(JsonDeserializer.TRUSTED_PACKAGES, kafkaConfigProperties.getTrustedPackages());
+        if (kafkaConfigProperties.trustedPackages() != null) {
+            props.put(JsonDeserializer.TRUSTED_PACKAGES, kafkaConfigProperties.trustedPackages());
+        } else {
+            props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        }
         props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, DiscountNotification.class.getName());
         props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, false);
 
@@ -78,7 +82,7 @@ public class KafkaConsumerConfiguration implements KafkaListenerConfigurer {
     @Bean
     public KafkaTemplate<Object, Object> dltKafkaTemplate() {
         Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaConfigProperties.getBootstrapServers());
+        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaConfigProperties.bootstrapServers());
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         configProps.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);

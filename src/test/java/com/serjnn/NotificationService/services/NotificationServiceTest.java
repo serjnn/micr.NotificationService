@@ -25,14 +25,13 @@ class NotificationServiceTest {
     private NotificationDeduplicator notificationDeduplicator;
 
     @Spy
-    private WebSocketProperties webSocketProperties = new WebSocketProperties();
+    private WebSocketProperties webSocketProperties = new WebSocketProperties("/ws", "/topic", "/app", "/topic/client/");
 
     @InjectMocks
     private NotificationService notificationService;
 
     @BeforeEach
     void setUp() {
-        webSocketProperties.setClientTopicPrefix("/topic/client/");
     }
 
     @Test

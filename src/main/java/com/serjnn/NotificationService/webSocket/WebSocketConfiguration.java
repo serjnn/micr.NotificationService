@@ -17,13 +17,13 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker(webSocketProperties.getBrokerPrefix());
-        config.setApplicationDestinationPrefixes(webSocketProperties.getAppDestinationPrefix());
+        config.enableSimpleBroker(webSocketProperties.brokerPrefix());
+        config.setApplicationDestinationPrefixes(webSocketProperties.appDestinationPrefix());
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint(webSocketProperties.getEndpoint())
+        registry.addEndpoint(webSocketProperties.endpoint())
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
     }

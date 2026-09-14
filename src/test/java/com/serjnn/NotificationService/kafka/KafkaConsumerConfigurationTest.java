@@ -46,13 +46,15 @@ class KafkaConsumerConfigurationTest {
 
     @BeforeEach
     void setUp() {
-        kafkaConfigProperties = new KafkaConfigProperties();
-        kafkaConfigProperties.setBootstrapServers("localhost:9092");
-        kafkaConfigProperties.getConsumer().setGroupId("notification_group");
-        kafkaConfigProperties.getConsumer().setEnableAutoCommit(false);
-        kafkaConfigProperties.getConsumer().setAutoCommitInterval(100);
-        kafkaConfigProperties.getConsumer().setAutoOffsetReset("earliest");
-        kafkaConfigProperties.setTrustedPackages("*");
+        KafkaConfigProperties.Consumer consumer = new KafkaConfigProperties.Consumer(
+                "notification_group",
+                "earliest",
+                false,
+                100,
+                "com.serjnn.NotificationService.dtos.DiscountNotification"
+        );
+        KafkaConfigProperties.Topic topic = new KafkaConfigProperties.Topic("discountNotifTopic");
+        kafkaConfigProperties = new KafkaConfigProperties("localhost:9092", consumer, topic, "*");
 
         configuration = new KafkaConsumerConfiguration(kafkaConfigProperties, new SimpleMeterRegistry(), mock(org.springframework.validation.Validator.class));
     }

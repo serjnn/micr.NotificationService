@@ -28,7 +28,7 @@ public class NotificationService {
             return;
         }
 
-        String destination = webSocketProperties.getClientTopicPrefix() + discountNotification.clientId();
+        String destination = webSocketProperties.clientTopicPrefix() + discountNotification.clientId();
         log.info("Sending discount notification to destination: {}, client: {}",
                 destination, discountNotification.clientId());
         simpMessagingTemplate.convertAndSend(destination, discountNotification);

@@ -29,14 +29,13 @@ class NotificationDeduplicatorTest {
     private ValueOperations<String, String> valueOperations;
 
     @Spy
-    private AppNotificationProperties notificationProperties = new AppNotificationProperties();
+    private AppNotificationProperties notificationProperties = new AppNotificationProperties(60L);
 
     @InjectMocks
     private NotificationDeduplicator deduplicator;
 
     @BeforeEach
     void setUp() {
-        notificationProperties.setDedupTtlMinutes(60L);
     }
 
     @Test

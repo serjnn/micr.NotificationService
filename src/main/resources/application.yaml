@@ -18,6 +18,7 @@ spring:
       observation-enabled: true
     properties:
       spring.json.trusted.packages: ${SPRING_KAFKA_JSON_TRUSTED_PACKAGES:*}
+    trusted-packages: ${SPRING_KAFKA_JSON_TRUSTED_PACKAGES:*}
     topic:
       discount: ${KAFKA_TOPIC_DISCOUNT:discountNotifTopic}
 

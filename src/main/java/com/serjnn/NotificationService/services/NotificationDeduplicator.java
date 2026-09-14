@@ -34,7 +34,7 @@ public class NotificationDeduplicator {
                 notification.clientId(),
                 notification.discount() != null ? notification.discount() : 0.0);
 
-        long ttlMinutes = notificationProperties.getDedupTtlMinutes();
+        long ttlMinutes = notificationProperties.dedupTtlMinutes();
         Boolean isFirst = redisTemplate.opsForValue()
                 .setIfAbsent(key, "SENT", Duration.ofMinutes(ttlMinutes));
 

@@ -1,30 +1,25 @@
 package com.serjnn.NotificationService.config;
 
-import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
-@Data
-@Component
 @ConfigurationProperties(prefix = "spring.kafka")
-public class KafkaConfigProperties {
-
-    private String bootstrapServers = "localhost:9092";
-    private Consumer consumer = new Consumer();
-    private Topic topic = new Topic();
-    private String trustedPackages = "*";
-
-    @Data
-    public static class Consumer {
-        private String groupId = "notification_group";
-        private String autoOffsetReset = "earliest";
-        private Boolean enableAutoCommit = false;
-        private Integer autoCommitInterval = 100;
-        private String valueDefaultType = "com.serjnn.NotificationService.dtos.DiscountNotification";
+public record KafkaConfigProperties(
+        String bootstrapServers,
+        Consumer consumer,
+        Topic topic,
+        String trustedPackages
+) {
+    public record Consumer(
+            String groupId,
+            String autoOffsetReset,
+            Boolean enableAutoCommit,
+            Integer autoCommitInterval,
+            String valueDefaultType
+    ) {
     }
 
-    @Data
-    public static class Topic {
-        private String discount = "discountNotifTopic";
+    public record Topic(
+            String discount
+    ) {
     }
 }
